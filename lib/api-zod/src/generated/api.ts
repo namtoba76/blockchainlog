@@ -14,3 +14,85 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns a list of all blog posts ordered by published date descending
+ * @summary List all blog posts
+ */
+export const ListPostsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  excerpt: zod.string().nullish(),
+  category: zod.string().nullish(),
+  coverImageUrl: zod.string().nullish(),
+  publishedAt: zod.coerce.date(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListPostsResponse = zod.array(ListPostsResponseItem);
+
+/**
+ * @summary Create a new blog post
+ */
+
+export const CreatePostBody = zod.object({
+  title: zod.string().min(1),
+  content: zod.string().min(1),
+  excerpt: zod.string().nullish(),
+  category: zod.string().nullish(),
+  coverImageUrl: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a single blog post
+ */
+export const GetPostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPostResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  excerpt: zod.string().nullish(),
+  category: zod.string().nullish(),
+  coverImageUrl: zod.string().nullish(),
+  publishedAt: zod.coerce.date(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a blog post
+ */
+export const UpdatePostParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdatePostBody = zod.object({
+  title: zod.string().min(1).optional(),
+  content: zod.string().min(1).optional(),
+  excerpt: zod.string().nullish(),
+  category: zod.string().nullish(),
+  coverImageUrl: zod.string().nullish(),
+});
+
+export const UpdatePostResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  excerpt: zod.string().nullish(),
+  category: zod.string().nullish(),
+  coverImageUrl: zod.string().nullish(),
+  publishedAt: zod.coerce.date(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a blog post
+ */
+export const DeletePostParams = zod.object({
+  id: zod.coerce.number(),
+});

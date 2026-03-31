@@ -6,4 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createPostInput";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./post";
+export * from "./updatePostInput";

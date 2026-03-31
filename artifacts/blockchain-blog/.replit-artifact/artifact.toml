@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Blockchain Blog"
+version = "1.0.0"
+id = "artifacts/blockchain-blog"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24448
+
+[services.development]
+run = "pnpm --filter @workspace/blockchain-blog run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/blockchain-blog", "run", "build" ]
+publicDir = "artifacts/blockchain-blog/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24448"
+BASE_PATH = "/"

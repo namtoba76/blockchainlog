@@ -8,3 +8,39 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface Post {
+  id: number;
+  title: string;
+  content: string;
+  excerpt?: string | null;
+  category?: string | null;
+  coverImageUrl?: string | null;
+  publishedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatePostInput {
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  content: string;
+  excerpt?: string | null;
+  category?: string | null;
+  coverImageUrl?: string | null;
+}
+
+export interface UpdatePostInput {
+  /** @minLength 1 */
+  title?: string;
+  /** @minLength 1 */
+  content?: string;
+  excerpt?: string | null;
+  category?: string | null;
+  coverImageUrl?: string | null;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
