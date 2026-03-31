@@ -9,9 +9,23 @@ export default function AdminLogin() {
 
   useEffect(() => {
     const stored = localStorage.getItem("admin_key");
-    if (stored) {
-      navigate("/admin/posts");
-    }
+    if (!stored) return;
+
+    fetch("/api/admin/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Key": stored },
+      body: JSON.stringify({}),
+    })
+      .then((res) => {
+        if (res.ok) {
+          navigate("/admin/posts");
+        } else {
+          localStorage.removeItem("admin_key");
+        }
+      })
+      .catch(() => {
+        localStorage.removeItem("admin_key");
+      });
   }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
