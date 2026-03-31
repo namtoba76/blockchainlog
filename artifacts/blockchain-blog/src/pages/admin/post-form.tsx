@@ -5,6 +5,7 @@ import { createPost, updatePost } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AdminLayout } from "@/components/admin-layout";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { useAdminAuth } from "@/hooks/use-admin-auth";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
 
 const CATEGORIES = [
@@ -20,7 +21,7 @@ const CATEGORIES = [
 export default function AdminPostForm() {
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
-  const adminKey = localStorage.getItem("admin_key") ?? "";
+  const { adminKey, verified } = useAdminAuth();
 
   const [isEditMatch, params] = useRoute("/admin/posts/:id/edit");
   const postId = isEditMatch && params?.id ? parseInt(params.id, 10) : null;
@@ -34,15 +35,9 @@ export default function AdminPostForm() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!adminKey) {
-      navigate("/admin");
-    }
-  }, [adminKey, navigate]);
-
   const { data: existingPost, isLoading: postLoading } = useGetPost(
     postId ?? 0,
-    { query: { enabled: isEditing && !isNaN(postId ?? NaN) } }
+    { query: { enabled: isEditing && verified && !isNaN(postId ?? NaN) } }
   );
 
   useEffect(() => {
@@ -76,7 +71,7 @@ export default function AdminPostForm() {
       coverImageUrl: coverImageUrl.trim() || null,
     };
 
-    const headers = { "X-Admin-Key": adminKey };
+    const headers = { "X-Admin-Key": adminKey ?? "" };
 
     try {
       if (isEditing && postId !== null) {
@@ -93,14 +88,11 @@ export default function AdminPostForm() {
     }
   };
 
-  if (isEditing && postLoading) {
+  if (!verified || (isEditing && postLoading)) {
     return (
-      <AdminLayout>
-        <div className="flex items-center justify-center py-20 text-gray-400">
-          <Loader2 className="w-6 h-6 animate-spin mr-2" />
-          Đang tải bài viết...
-        </div>
-      </AdminLayout>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+      </div>
     );
   }
 

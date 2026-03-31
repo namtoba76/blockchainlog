@@ -1,12 +1,12 @@
-import { useEffect } from "react";
-import { useLocation, Link } from "wouter";
+import { Link } from "wouter";
 import { useListPosts } from "@workspace/api-client-react";
 import { deletePost } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AdminLayout } from "@/components/admin-layout";
+import { useAdminAuth } from "@/hooks/use-admin-auth";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 
 const CATEGORY_COLORS: Record<string, string> = {
   Bitcoin: "bg-orange-100 text-orange-700",
@@ -19,17 +19,12 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function AdminPosts() {
-  const [, navigate] = useLocation();
+  const { adminKey, verified } = useAdminAuth();
   const queryClient = useQueryClient();
-  const adminKey = localStorage.getItem("admin_key") ?? "";
 
-  useEffect(() => {
-    if (!adminKey) {
-      navigate("/admin");
-    }
-  }, [adminKey, navigate]);
-
-  const { data: posts, isLoading, isError } = useListPosts();
+  const { data: posts, isLoading, isError } = useListPosts({
+    query: { enabled: verified },
+  });
 
   const handleDelete = async (id: number, title: string) => {
     if (!window.confirm(`Bạn có chắc muốn xóa bài viết "${title}" không?`)) {
@@ -37,13 +32,21 @@ export default function AdminPosts() {
     }
     try {
       await deletePost(id, {
-        headers: { "X-Admin-Key": adminKey },
+        headers: { "X-Admin-Key": adminKey ?? "" },
       });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
     } catch {
       alert("Xóa bài viết thất bại. Vui lòng thử lại.");
     }
   };
+
+  if (!verified) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+      </div>
+    );
+  }
 
   return (
     <AdminLayout>
