@@ -110,28 +110,32 @@ function HeroArticle({ post }: { post: Post }) {
   );
 }
 
-function ArticleListItem({ post }: { post: Post }) {
+function ArticleCard({ post }: { post: Post }) {
   return (
     <Link
       href={`/posts/${post.id}`}
       data-testid={`link-post-${post.id}`}
-      className="group flex gap-4 py-4 border-b border-gray-100 last:border-b-0 hover:bg-gray-50/80 -mx-3 px-3 rounded-lg transition-colors"
+      className="group flex flex-col rounded-xl border border-gray-100 overflow-hidden hover:border-gray-200 hover:shadow-md transition-all duration-300"
     >
-      {post.coverImageUrl && (
-        <div className="shrink-0 overflow-hidden rounded-lg w-[88px] h-[66px] bg-gray-100 shadow-sm">
+      <div className="overflow-hidden bg-gray-100 h-40">
+        {post.coverImageUrl ? (
           <img
             src={post.coverImageUrl}
             alt={post.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
           />
-        </div>
-      )}
-      <div className="flex-1 min-w-0">
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+            <Newspaper className="w-8 h-8 text-gray-300" />
+          </div>
+        )}
+      </div>
+      <div className="flex-1 flex flex-col gap-1.5 p-4">
         <CategoryTag category={post.category} small />
-        <h3 className="font-heading font-semibold text-[15px] text-[#222] leading-snug mt-1 group-hover:text-rose-600 transition-colors line-clamp-2">
+        <h3 className="font-heading font-bold text-[15px] text-[#222] leading-snug group-hover:text-rose-600 transition-colors line-clamp-2">
           {post.title}
         </h3>
-        <div className="flex items-center gap-2 mt-1.5">
+        <div className="mt-auto pt-2">
           <ReadTime />
         </div>
       </div>
@@ -145,16 +149,16 @@ function MainContent({ hero, articles }: { hero?: Post; articles: Post[] }) {
       {hero && <HeroArticle post={hero} />}
 
       {articles.length > 0 && (
-        <div className="border-t border-gray-100 pt-2">
+        <div className="border-t border-gray-100 pt-4">
           <SectionTitle>Bài viết mới</SectionTitle>
-          <div className="space-y-0">
-            {articles.map((post) => (
-              <ArticleListItem key={post.id} post={post} />
+          <div className="grid grid-cols-2 gap-4">
+            {articles.slice(0, 4).map((post) => (
+              <ArticleCard key={post.id} post={post} />
             ))}
           </div>
           <div className="mt-6 pt-5 border-t border-gray-100 flex justify-center">
             <Link
-              href="/"
+              href="/articles"
               className="inline-flex items-center gap-2 px-6 py-2.5 border border-gray-300 rounded-full text-[12px] font-semibold text-gray-600 hover:border-rose-400 hover:text-rose-600 hover:bg-rose-50 transition-all"
             >
               Xem thêm <ArrowRight className="w-3.5 h-3.5" />
@@ -296,9 +300,9 @@ export default function Home() {
       {/* Mobile: extra list below */}
       <div className="lg:hidden mt-10 pt-6 border-t border-gray-100">
         <SectionTitle>Tất cả bài viết</SectionTitle>
-        <div className="space-y-0">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {allPosts?.map((post) => (
-            <ArticleListItem key={post.id} post={post} />
+            <ArticleCard key={post.id} post={post} />
           ))}
         </div>
       </div>

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
+import Articles from "@/pages/articles";
 import PostDetail from "@/pages/post-detail";
 import { Layout } from "@/components/layout";
 import AdminLogin from "@/pages/admin/login";
@@ -30,6 +31,7 @@ function Router() {
         <Layout>
           <Switch>
             <Route path="/" component={Home} />
+            <Route path="/articles" component={Articles} />
             <Route path="/posts/:id" component={PostDetail} />
             <Route component={NotFound} />
           </Switch>
