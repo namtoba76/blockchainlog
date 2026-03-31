@@ -5,7 +5,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import PostDetail from "@/pages/post-detail";
-import PostForm from "@/pages/post-form";
 import { Layout } from "@/components/layout";
 
 const queryClient = new QueryClient({
@@ -22,9 +21,7 @@ function Router() {
     <Layout>
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/posts/new" component={PostForm} />
         <Route path="/posts/:id" component={PostDetail} />
-        <Route path="/posts/:id/edit" component={PostForm} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

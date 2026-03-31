@@ -1,25 +1,21 @@
-import { useRoute, useLocation, Link } from "wouter";
-import { useGetPost, useDeletePost, getListPostsQueryKey, getGetPostQueryKey } from "@workspace/api-client-react";
+import { useRoute, Link } from "wouter";
+import { useGetPost, getGetPostQueryKey } from "@workspace/api-client-react";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { motion } from "framer-motion";
-import { Edit, Trash2, ArrowLeft, Calendar } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, Clock, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useQueryClient } from "@tanstack/react-query";
 import DOMPurify from "dompurify";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+
+const CATEGORY_COLORS: Record<string, string> = {
+  "Bitcoin": "text-orange-600",
+  "Ethereum": "text-indigo-600",
+  "DeFi": "text-emerald-600",
+  "NFT": "text-pink-600",
+  "Altcoin": "text-violet-600",
+  "Phân tích": "text-sky-600",
+  "Tin tức": "text-rose-600",
+};
 
 function renderContent(content: string): string {
   if (!content) return "";
@@ -39,23 +35,22 @@ function renderContent(content: string): string {
 
 export default function PostDetail() {
   const [, params] = useRoute("/posts/:id");
-  const [, setLocation] = useLocation();
   const id = params?.id ? parseInt(params.id, 10) : 0;
   const { data: post, isLoading } = useGetPost(id, { query: { enabled: !!id, queryKey: getGetPostQueryKey(id) } });
-  const deletePost = useDeletePost();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   if (isLoading) {
     return (
-      <div className="max-w-3xl mx-auto space-y-6">
-        <Skeleton className="h-8 w-24" />
-        <Skeleton className="h-64 w-full" />
+      <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+        <Skeleton className="h-6 w-24" />
         <Skeleton className="h-10 w-3/4" />
+        <Skeleton className="h-5 w-48" />
+        <Skeleton className="h-80 w-full" />
         <div className="space-y-3 pt-4">
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-5/6" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-4/5" />
         </div>
       </div>
     );
@@ -63,14 +58,14 @@ export default function PostDetail() {
 
   if (!post) {
     return (
-      <div className="text-center py-24 border border-dashed border-border max-w-2xl mx-auto">
-        <p className="text-muted-foreground text-sm uppercase tracking-widest" data-testid="text-not-found">
+      <div className="text-center py-24 max-w-2xl mx-auto px-4">
+        <p className="text-gray-400 text-sm uppercase tracking-widest" data-testid="text-not-found">
           Bài viết không tồn tại hoặc đã bị xóa
         </p>
         <Link
           href="/"
           data-testid="link-back-home"
-          className="mt-6 inline-flex items-center text-sm font-semibold bg-primary text-white px-5 py-2 hover:bg-primary/90 transition-colors uppercase tracking-wide"
+          className="mt-6 inline-flex items-center text-sm font-semibold bg-black text-white px-5 py-2.5 rounded hover:bg-black/80 transition-colors"
         >
           Quay lại trang chủ
         </Link>
@@ -78,123 +73,94 @@ export default function PostDetail() {
     );
   }
 
-  const handleDelete = () => {
-    deletePost.mutate({ id }, {
-      onSuccess: () => {
-        toast({ title: "Đã xóa bài viết", description: "Bài viết đã được xóa thành công." });
-        queryClient.invalidateQueries({ queryKey: getListPostsQueryKey() });
-        setLocation("/");
-      },
-      onError: () => {
-        toast({ title: "Lỗi", description: "Không thể xóa bài viết này.", variant: "destructive" });
-      }
-    });
-  };
+  const catColor = CATEGORY_COLORS[post.category ?? ""] ?? "text-rose-600";
 
   return (
-    <motion.article
+    <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="max-w-3xl mx-auto"
+      className="max-w-7xl mx-auto px-4 py-6"
     >
-      <div className="mb-8 flex items-center justify-between">
-        <Link
-          href="/"
-          data-testid="link-back"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Quay lại
-        </Link>
-        <div className="flex gap-2">
-          <Link
-            href={`/posts/${id}/edit`}
-            data-testid="link-edit"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold border border-primary text-primary hover:bg-primary hover:text-white px-3 py-1.5 transition-colors"
-          >
-            <Edit className="w-3.5 h-3.5" /> Chỉnh sửa
+      <div className="max-w-3xl mx-auto">
+        <nav className="flex items-center gap-2 text-xs text-gray-400 mb-6">
+          <Link href="/" data-testid="link-back" className="hover:text-black transition-colors flex items-center gap-1">
+            <ArrowLeft className="w-3.5 h-3.5" /> Trang chủ
           </Link>
+          <ChevronRight className="w-3 h-3" />
+          {post.category && (
+            <Link href={`/?cat=${post.category}`} className="hover:text-black transition-colors">
+              {post.category}
+            </Link>
+          )}
+        </nav>
 
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                data-testid="button-delete-post"
-                variant="outline"
-                className="text-sm font-semibold border-destructive text-destructive hover:bg-destructive hover:text-white h-auto px-3 py-1.5 rounded-none"
-              >
-                <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Xóa
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="bg-white rounded-none">
-              <AlertDialogHeader>
-                <AlertDialogTitle className="text-foreground font-heading font-bold uppercase">
-                  Xác nhận xóa bài viết?
-                </AlertDialogTitle>
-                <AlertDialogDescription className="text-muted-foreground">
-                  Hành động này không thể hoàn tác. Bài viết sẽ bị xóa vĩnh viễn.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel className="rounded-none border-border hover:bg-accent font-semibold">
-                  Hủy bỏ
-                </AlertDialogCancel>
-                <AlertDialogAction
-                  data-testid="button-confirm-delete"
-                  onClick={handleDelete}
-                  className="bg-destructive text-white font-semibold hover:bg-destructive/90 rounded-none"
-                >
-                  Xóa bài viết
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+        <header className="mb-8">
+          {post.category && (
+            <span className={`text-[11px] font-bold uppercase tracking-widest block mb-3 ${catColor}`}>
+              {post.category}
+            </span>
+          )}
+
+          <h1 className="font-heading font-bold text-3xl md:text-4xl lg:text-5xl leading-tight tracking-tight mb-5">
+            {post.title}
+          </h1>
+
+          {post.excerpt && (
+            <p className="text-lg text-gray-500 leading-relaxed border-l-2 border-black pl-4 mb-5">
+              {post.excerpt}
+            </p>
+          )}
+
+          <div className="flex items-center gap-4 text-xs text-gray-400 pb-4 border-b border-gray-200">
+            <div className="flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" />
+              <time>{format(new Date(post.publishedAt), "dd 'tháng' MM yyyy", { locale: vi })}</time>
+            </div>
+            <span>·</span>
+            <span>3 phút đọc</span>
+          </div>
+        </header>
+
+        {post.coverImageUrl && (
+          <div className="mb-8 overflow-hidden rounded">
+            <img
+              src={post.coverImageUrl}
+              alt={post.title}
+              className="w-full h-auto object-cover max-h-[520px]"
+            />
+          </div>
+        )}
+
+        <div
+          className="prose prose-lg max-w-none
+            prose-headings:font-heading prose-headings:font-bold prose-headings:tracking-tight
+            prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:border-b prose-h2:border-gray-200 prose-h2:pb-2
+            prose-p:text-gray-700 prose-p:leading-relaxed
+            prose-a:text-black prose-a:font-semibold prose-a:underline prose-a:decoration-gray-300 hover:prose-a:decoration-black
+            prose-blockquote:border-l-2 prose-blockquote:border-black prose-blockquote:text-gray-500 prose-blockquote:not-italic prose-blockquote:pl-4
+            prose-strong:text-black
+            prose-img:rounded prose-img:border prose-img:border-gray-200"
+          data-testid="post-content"
+          dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
+        />
+
+        <div className="mt-10 pt-6 border-t border-gray-200 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-black hover:text-gray-500 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" /> Xem thêm tin tức
+          </Link>
+          {post.category && (
+            <Link
+              href={`/?cat=${post.category}`}
+              className="text-xs font-bold uppercase tracking-widest text-black border border-black px-4 py-2 rounded hover:bg-black hover:text-white transition-colors"
+            >
+              {post.category} →
+            </Link>
+          )}
         </div>
       </div>
-
-      <header className="mb-8 pb-6 border-b border-border">
-        {post.category && (
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary block mb-3">
-            {post.category}
-          </span>
-        )}
-        <h1 className="font-heading font-bold text-4xl md:text-5xl leading-tight tracking-tight mb-4">
-          {post.title}
-        </h1>
-        {post.excerpt && (
-          <p className="text-xl text-muted-foreground leading-relaxed border-l-4 border-primary pl-4 py-1">
-            {post.excerpt}
-          </p>
-        )}
-        <time className="mt-4 text-sm text-muted-foreground flex items-center gap-1.5">
-          <Calendar className="w-4 h-4" />
-          {format(new Date(post.publishedAt), "dd MMMM yyyy 'lúc' HH:mm", { locale: vi })}
-        </time>
-      </header>
-
-      {post.coverImageUrl && (
-        <div className="mb-10 border border-border overflow-hidden">
-          <img
-            src={post.coverImageUrl}
-            alt={post.title}
-            className="w-full h-auto object-cover max-h-[520px]"
-          />
-        </div>
-      )}
-
-      <div
-        className="prose prose-lg max-w-none prose-headings:font-heading prose-headings:font-bold prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-blockquote:border-l-primary prose-blockquote:text-muted-foreground prose-blockquote:not-italic prose-img:border prose-img:border-border"
-        data-testid="post-content"
-        dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
-      />
-
-      <div className="mt-12 pt-6 border-t border-border flex items-center justify-between text-muted-foreground text-sm">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold bg-primary text-white px-5 py-2 hover:bg-primary/90 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Xem thêm bài viết
-        </Link>
-        <span className="text-xs text-muted-foreground">#{post.id.toString().padStart(6, '0')}</span>
-      </div>
-    </motion.article>
+    </motion.div>
   );
 }

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400;1,14..32,600&family=Barlow+Condensed:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400;1,14..32,600&family=Georgia:wght@400;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -69,60 +69,59 @@
 }
 
 :root {
-  /* theblock.co light theme */
+  /* decrypt.co editorial style */
   --background: 0 0% 100%;
-  --foreground: 0 0% 7%;
+  --foreground: 0 0% 5%;
 
-  --card: 214 36% 96%;
-  --card-foreground: 0 0% 7%;
-  --card-border: 214 20% 88%;
+  --card: 0 0% 98%;
+  --card-foreground: 0 0% 5%;
+  --card-border: 0 0% 90%;
 
   --sidebar: 0 0% 100%;
-  --sidebar-foreground: 0 0% 7%;
-  --sidebar-border: 214 20% 88%;
-  --sidebar-primary: 219 90% 43%;
+  --sidebar-foreground: 0 0% 5%;
+  --sidebar-border: 0 0% 90%;
+  --sidebar-primary: 0 0% 5%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 214 36% 96%;
-  --sidebar-accent-foreground: 0 0% 7%;
-  --sidebar-ring: 219 90% 43%;
+  --sidebar-accent: 0 0% 96%;
+  --sidebar-accent-foreground: 0 0% 5%;
+  --sidebar-ring: 0 0% 5%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 7%;
-  --popover-border: 214 20% 88%;
+  --popover-foreground: 0 0% 5%;
+  --popover-border: 0 0% 90%;
 
-  /* Primary = #0B50CF blue */
-  --primary: 219 90% 43%;
+  /* Primary = black like Decrypt */
+  --primary: 0 0% 5%;
   --primary-foreground: 0 0% 100%;
 
   /* Secondary = light grey */
-  --secondary: 214 36% 96%;
-  --secondary-foreground: 0 0% 7%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 5%;
 
-  --muted: 214 36% 96%;
-  --muted-foreground: 0 0% 42%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 45%;
 
-  /* Accent = light blue-grey #EDF2F8 */
-  --accent: 214 36% 96%;
-  --accent-foreground: 0 0% 7%;
+  --accent: 0 0% 96%;
+  --accent-foreground: 0 0% 5%;
 
   --destructive: 0 84% 55%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 214 20% 88%;
-  --input: 214 20% 88%;
-  --ring: 219 90% 43%;
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --ring: 0 0% 5%;
 
-  --chart-1: 219 90% 43%;
+  --chart-1: 340 82% 52%;
   --chart-2: 170 70% 40%;
   --chart-3: 35 90% 55%;
-  --chart-4: 280 60% 55%;
-  --chart-5: 0 84% 55%;
+  --chart-4: 219 90% 43%;
+  --chart-5: 280 60% 55%;
 
-  --app-font-sans: 'Inter', system-ui, sans-serif;
+  --app-font-sans: 'Inter', Helvetica, Arial, system-ui, sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: 'Courier New', monospace;
-  --app-font-heading: 'Barlow Condensed', 'Inter', sans-serif;
-  --radius: 0px;
+  --app-font-heading: Georgia, 'Times New Roman', serif;
+  --radius: 4px;
 
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.06);
   --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.08);
@@ -157,4 +156,19 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+}
+
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-track {
+  display: flex;
+  animation: ticker-scroll 40s linear infinite;
+  will-change: transform;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
 }
