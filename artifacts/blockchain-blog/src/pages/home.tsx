@@ -287,6 +287,43 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      {allPosts && allPosts.length > 0 && (
+        <div className="mt-12 pt-8 border-t border-gray-200">
+          <SectionHeading>Tất cả bài viết</SectionHeading>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {allPosts.map(post => (
+              <Link
+                key={post.id}
+                href={`/posts/${post.id}`}
+                className="group flex gap-4 p-4 border border-gray-100 rounded hover:border-gray-300 hover:shadow-sm transition-all"
+              >
+                {post.coverImageUrl && (
+                  <div className="shrink-0 overflow-hidden w-24 h-20 rounded bg-gray-100">
+                    <img
+                      src={post.coverImageUrl}
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0 flex flex-col justify-between">
+                  <div>
+                    <CategoryLabel category={post.category} />
+                    <h4 className="font-bold text-sm leading-snug mt-0.5 group-hover:text-gray-600 transition-colors line-clamp-2">
+                      {post.title}
+                    </h4>
+                  </div>
+                  <div className="flex items-center gap-1 mt-1.5">
+                    <Clock className="w-2.5 h-2.5 text-gray-400" />
+                    <TimeAgo date={post.publishedAt} />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
