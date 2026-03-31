@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { useRoute, useLocation, Link } from "wouter";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useCreatePost, useUpdatePost, useGetPost, getGetPostQueryKey, getListPostsQueryKey } from "@workspace/api-client-react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Save, Terminal } from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { RichTextEditor } from "@/components/rich-text-editor";
 
 const CATEGORIES = ["DeFi", "NFT", "Bitcoin", "Ethereum", "Altcoin", "Phân tích", "Tin tức"];
 
@@ -48,8 +49,8 @@ export default function PostForm() {
   const isEdit = matchEdit;
   const id = isEdit && editParams?.id ? parseInt(editParams.id, 10) : 0;
 
-  const { data: post, isLoading } = useGetPost(id, { 
-    query: { enabled: isEdit && !!id, queryKey: getGetPostQueryKey(id) } 
+  const { data: post, isLoading } = useGetPost(id, {
+    query: { enabled: isEdit && !!id, queryKey: getGetPostQueryKey(id) }
   });
 
   const createPost = useCreatePost();
@@ -101,7 +102,7 @@ export default function PostForm() {
     } else {
       createPost.mutate({ data: payload }, {
         onSuccess: (newPost) => {
-          toast({ title: "Thành công", description: "Đã tạo bài viết mới vào block." });
+          toast({ title: "Thành công", description: "Đã đăng bài viết mới." });
           queryClient.invalidateQueries({ queryKey: getListPostsQueryKey() });
           setLocation(`/posts/${newPost.id}`);
         },
@@ -113,48 +114,49 @@ export default function PostForm() {
   };
 
   if (isEdit && isLoading) {
-    return <div className="p-12 text-center font-mono text-primary animate-pulse">SYNCING DATA...</div>;
+    return <div className="p-12 text-center text-muted-foreground animate-pulse">Đang tải dữ liệu...</div>;
   }
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-4xl mx-auto"
+      className="max-w-3xl mx-auto"
     >
-      <div className="mb-8 flex items-center justify-between border-b border-border pb-6">
+      <div className="mb-8 pb-6 border-b border-border flex items-center justify-between">
         <div>
-          <Link 
-            href={isEdit ? `/posts/${id}` : "/"} 
+          <Link
+            href={isEdit ? `/posts/${id}` : "/"}
             data-testid="link-back"
-            className="font-mono text-xs mb-4 inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors mb-3"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" /> HỦY & QUAY LẠI
+            <ArrowLeft className="w-4 h-4" /> Hủy và quay lại
           </Link>
-          <h1 className="text-3xl font-mono font-bold uppercase flex items-center gap-3 tracking-tighter mt-2">
-            <Terminal className="text-primary w-8 h-8" />
-            {isEdit ? "CHỈNH SỬA BÀI VIẾT" : "VIẾT BÀI MỚI"}
+          <h1 className="font-heading font-bold text-3xl uppercase tracking-wide">
+            {isEdit ? "Chỉnh sửa bài viết" : "Viết bài mới"}
           </h1>
         </div>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 bg-card/50 p-6 sm:p-8 border border-border shadow-sm">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
             control={form.control}
             name="title"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="font-mono text-primary uppercase text-xs font-bold tracking-wider">TIÊU ĐỀ</FormLabel>
+                <FormLabel className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Tiêu đề *
+                </FormLabel>
                 <FormControl>
-                  <Input 
+                  <Input
                     data-testid="input-title"
-                    placeholder="Nhập tiêu đề bài viết..." 
-                    className="font-sans text-lg bg-background border-border focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0 rounded-none h-12" 
-                    {...field} 
+                    placeholder="Nhập tiêu đề bài viết..."
+                    className="font-heading font-semibold text-xl bg-white border-border focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0 h-12"
+                    {...field}
                   />
                 </FormControl>
-                <FormMessage className="font-mono text-xs text-destructive" />
+                <FormMessage className="text-xs text-destructive" />
               </FormItem>
             )}
           />
@@ -165,22 +167,24 @@ export default function PostForm() {
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-mono text-primary uppercase text-xs font-bold tracking-wider">THỂ LOẠI</FormLabel>
+                  <FormLabel className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                    Thể loại
+                  </FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                     <FormControl>
-                      <SelectTrigger data-testid="select-category" className="bg-background border-border rounded-none focus:ring-1 focus:ring-primary h-12">
+                      <SelectTrigger data-testid="select-category" className="bg-white border-border focus:ring-1 focus:ring-primary h-11">
                         <SelectValue placeholder="Chọn thể loại..." />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="bg-card border-border rounded-none">
+                    <SelectContent className="bg-white border-border rounded-none">
                       {CATEGORIES.map(cat => (
-                        <SelectItem key={cat} value={cat} className="font-mono focus:bg-primary/20 focus:text-primary rounded-none">
+                        <SelectItem key={cat} value={cat} className="focus:bg-accent focus:text-primary">
                           {cat}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormMessage className="font-mono text-xs text-destructive" />
+                  <FormMessage className="text-xs text-destructive" />
                 </FormItem>
               )}
             />
@@ -190,16 +194,18 @@ export default function PostForm() {
               name="coverImageUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-mono text-primary uppercase text-xs font-bold tracking-wider">URL ẢNH BÌA</FormLabel>
+                  <FormLabel className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                    URL ảnh bìa
+                  </FormLabel>
                   <FormControl>
-                    <Input 
+                    <Input
                       data-testid="input-cover"
-                      placeholder="https://..." 
-                      className="font-mono text-sm bg-background border-border focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0 rounded-none h-12" 
-                      {...field} 
+                      placeholder="https://..."
+                      className="text-sm bg-white border-border focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0 h-11"
+                      {...field}
                     />
                   </FormControl>
-                  <FormMessage className="font-mono text-xs text-destructive" />
+                  <FormMessage className="text-xs text-destructive" />
                 </FormItem>
               )}
             />
@@ -210,50 +216,56 @@ export default function PostForm() {
             name="excerpt"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="font-mono text-primary uppercase text-xs font-bold tracking-wider">ĐOẠN TRÍCH (EXCERPT)</FormLabel>
+                <FormLabel className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Tóm tắt
+                </FormLabel>
                 <FormControl>
-                  <Textarea 
+                  <Textarea
                     data-testid="input-excerpt"
-                    placeholder="Tóm tắt ngắn gọn nội dung..." 
-                    className="resize-none bg-background border-border h-24 focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0 rounded-none font-sans" 
-                    {...field} 
+                    placeholder="Tóm tắt ngắn gọn nội dung bài viết..."
+                    className="resize-none bg-white border-border h-24 focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0"
+                    {...field}
                   />
                 </FormControl>
-                <FormMessage className="font-mono text-xs text-destructive" />
+                <FormMessage className="text-xs text-destructive" />
               </FormItem>
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="content"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="font-mono text-primary uppercase text-xs font-bold tracking-wider">NỘI DUNG CHÍNH</FormLabel>
-                <FormControl>
-                  <Textarea 
+          <div className="space-y-2">
+            <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground block">
+              Nội dung chính *
+            </label>
+            <Controller
+              control={form.control}
+              name="content"
+              render={({ field, fieldState }) => (
+                <>
+                  <RichTextEditor
                     data-testid="input-content"
-                    placeholder="Nội dung chi tiết của bài viết..." 
-                    className="min-h-[400px] font-sans text-base leading-relaxed bg-background border-border focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0 rounded-none p-4" 
-                    {...field} 
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Bắt đầu viết nội dung bài viết..."
                   />
-                </FormControl>
-                <FormMessage className="font-mono text-xs text-destructive" />
-              </FormItem>
-            )}
-          />
+                  {fieldState.error && (
+                    <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>
+                  )}
+                </>
+              )}
+            />
+          </div>
 
-          <div className="pt-6 border-t border-border flex justify-end">
-            <Button 
+          <div className="pt-4 border-t border-border flex justify-end">
+            <Button
               data-testid="button-submit"
-              type="submit" 
-              className="font-mono font-bold px-8 h-12 bg-primary text-primary-foreground hover:bg-primary/90 rounded-none uppercase tracking-widest shadow-[0_0_15px_rgba(57,255,20,0.3)] hover:shadow-[0_0_20px_rgba(57,255,20,0.5)] transition-all"
+              type="submit"
+              className="font-semibold px-8 h-11 bg-primary text-white hover:bg-primary/90 rounded-none uppercase tracking-wide"
               disabled={createPost.isPending || updatePost.isPending}
             >
-              {createPost.isPending || updatePost.isPending ? "ĐANG LƯU DATA..." : (
+              {createPost.isPending || updatePost.isPending ? "Đang lưu..." : (
                 <>
-                  <Save className="w-5 h-5 mr-2" />
-                  {isEdit ? "CẬP NHẬT BÀI VIẾT" : "ĐĂNG BÀI"}
+                  <Save className="w-4 h-4 mr-2" />
+                  {isEdit ? "Cập nhật bài viết" : "Đăng bài"}
                 </>
               )}
             </Button>
