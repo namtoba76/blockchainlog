@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { Link } from "wouter";
-import { Menu, X, TrendingUp, TrendingDown } from "lucide-react";
+import { TrendingUp, TrendingDown } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "TIN TỨC", href: "/" },
@@ -44,38 +43,18 @@ function TickerItem({ item }: { item: typeof TICKER_PRICES[0] }) {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
     <div className="min-h-screen bg-white text-foreground flex flex-col">
       <header className="bg-white border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between relative">
-          <button
-            onClick={() => setMobileOpen(v => !v)}
-            className="p-1.5 text-foreground hover:text-black/60 transition-colors"
-            aria-label="Menu"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-
+        <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-center">
           <Link
             href="/"
             data-testid="link-home"
-            className="absolute left-1/2 -translate-x-1/2"
           >
             <span className="font-heading font-bold text-[22px] tracking-tight text-black leading-none select-none">
               blockchain<span className="text-gray-400 font-normal">log</span>
             </span>
           </Link>
-
-          <div className="flex items-center gap-3">
-            <a
-              href="#"
-              className="hidden sm:inline-flex items-center bg-black text-white text-xs font-semibold px-4 py-1.5 rounded hover:bg-black/80 transition-colors"
-            >
-              Đăng ký
-            </a>
-          </div>
         </div>
 
         <nav className="border-t border-border overflow-x-auto">
@@ -107,23 +86,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </div>
-
-      {mobileOpen && (
-        <div className="bg-white border-b border-border md:hidden">
-          <div className="max-w-7xl mx-auto px-4 py-4 space-y-1">
-            {NAV_LINKS.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="block px-2 py-2 text-sm font-semibold text-muted-foreground hover:text-black tracking-widest uppercase border-b border-border/50"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
 
       <main className="flex-1">
         {children}
