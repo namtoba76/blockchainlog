@@ -58,8 +58,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="border-t border-border overflow-x-auto">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="flex items-center h-10 gap-0 min-w-max">
+          <div className="flex items-center justify-center h-10 gap-0 min-w-max mx-auto px-4">
               {NAV_LINKS.map(link => (
                 <Link
                   key={link.href}
@@ -69,7 +68,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   {link.label}
                 </Link>
               ))}
-            </div>
           </div>
         </nav>
       </header>
