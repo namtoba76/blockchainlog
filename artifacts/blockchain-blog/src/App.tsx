@@ -6,6 +6,9 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import PostDetail from "@/pages/post-detail";
 import { Layout } from "@/components/layout";
+import AdminLogin from "@/pages/admin/login";
+import AdminPosts from "@/pages/admin/posts";
+import AdminPostForm from "@/pages/admin/post-form";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,13 +21,21 @@ const queryClient = new QueryClient({
 
 function Router() {
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/posts/:id" component={PostDetail} />
-        <Route component={NotFound} />
-      </Switch>
-    </Layout>
+    <Switch>
+      <Route path="/admin/posts/new" component={AdminPostForm} />
+      <Route path="/admin/posts/:id/edit" component={AdminPostForm} />
+      <Route path="/admin/posts" component={AdminPosts} />
+      <Route path="/admin" component={AdminLogin} />
+      <Route>
+        <Layout>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/posts/:id" component={PostDetail} />
+            <Route component={NotFound} />
+          </Switch>
+        </Layout>
+      </Route>
+    </Switch>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { db, postsTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { z } from "zod";
@@ -14,6 +14,20 @@ const createPostSchema = z.object({
 });
 
 const updatePostSchema = createPostSchema.partial();
+
+function adminAuth(req: Request, res: Response, next: NextFunction): void {
+  const key = req.headers["x-admin-key"];
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword || key !== adminPassword) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  next();
+}
+
+router.post("/admin/verify", adminAuth, (_req, res) => {
+  res.json({ ok: true });
+});
 
 router.get("/posts", async (req, res) => {
   try {
@@ -50,7 +64,7 @@ router.get("/posts/:id", async (req, res) => {
   }
 });
 
-router.post("/posts", async (req, res) => {
+router.post("/posts", adminAuth, async (req, res) => {
   try {
     const parsed = createPostSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -75,7 +89,7 @@ router.post("/posts", async (req, res) => {
   }
 });
 
-router.put("/posts/:id", async (req, res) => {
+router.put("/posts/:id", adminAuth, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
@@ -112,7 +126,7 @@ router.put("/posts/:id", async (req, res) => {
   }
 });
 
-router.delete("/posts/:id", async (req, res) => {
+router.delete("/posts/:id", adminAuth, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
