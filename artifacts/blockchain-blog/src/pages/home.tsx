@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useSearch } from "wouter";
-import { useListPosts } from "@workspace/api-client-react";
+import { useListPosts, type Post } from "@workspace/api-client-react";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { motion } from "framer-motion";
@@ -17,7 +17,7 @@ function CategoryBadge({ category }: { category?: string | null }) {
   );
 }
 
-function PostCardLarge({ post }: { post: NonNullable<ReturnType<typeof useListPosts>["data"]>[0] }) {
+function PostCardLarge({ post }: { post: Post }) {
   const plainText = post.content.replace(/<[^>]+>/g, "");
   return (
     <Link
@@ -59,7 +59,7 @@ function PostCardLarge({ post }: { post: NonNullable<ReturnType<typeof useListPo
   );
 }
 
-function PostCard({ post }: { post: NonNullable<ReturnType<typeof useListPosts>["data"]>[0] }) {
+function PostCard({ post }: { post: Post }) {
   const plainText = post.content.replace(/<[^>]+>/g, "");
   return (
     <Link
