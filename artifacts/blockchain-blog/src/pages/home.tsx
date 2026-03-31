@@ -1,9 +1,9 @@
 import { Link, useSearch } from "wouter";
 import { useListPosts, type Post } from "@workspace/api-client-react";
-import { formatDistanceToNow, format } from "date-fns";
+import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Clock, ArrowRight, Newspaper } from "lucide-react";
+import { Clock, ArrowRight, Newspaper, ChevronRight } from "lucide-react";
 
 const CATEGORY_COLOR: Record<string, string> = {
   Bitcoin: "text-orange-500",
@@ -271,7 +271,85 @@ function SidebarRight({ posts }: { posts: Post[] }) {
   );
 }
 
-/* ─── LOADING ────────────────────────────────────────────────────────────── */
+/* ─── HOMEPAGE LEARN SECTION ─────────────────────────────────────────────── */
+function LearnCard({ post }: { post: Post }) {
+  return (
+    <Link
+      href={`/posts/${post.id}`}
+      className="group flex flex-col bg-[#111827] border border-white/5 rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:border-blue-500/40 hover:shadow-[0_8px_30px_rgba(59,130,246,0.15)] transition-all duration-300"
+    >
+      <div className="overflow-hidden h-44 bg-gray-900">
+        {post.coverImageUrl ? (
+          <img
+            src={post.coverImageUrl}
+            alt={post.title}
+            className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-700 opacity-90 group-hover:opacity-100"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
+            <Newspaper className="w-10 h-10 text-gray-600" />
+          </div>
+        )}
+      </div>
+      <div className="flex-1 flex flex-col gap-2 p-5">
+        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
+          <span>Học</span>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-blue-400">{post.category}</span>
+        </div>
+        <h3 className="font-bold text-[15px] text-white leading-snug group-hover:text-blue-300 transition-colors line-clamp-2">
+          {post.title}
+        </h3>
+        {post.excerpt && (
+          <p className="text-[12px] text-gray-400 leading-relaxed line-clamp-2">{post.excerpt}</p>
+        )}
+        <div className="mt-auto pt-3 flex items-center gap-1.5 text-[11px] text-gray-500">
+          <Clock className="w-3 h-3" />
+          <span>3 phút đọc</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function LearnSection({ posts }: { posts: Post[] }) {
+  const featured = posts.slice(0, 3);
+  if (!featured.length) return null;
+  return (
+    <section className="relative w-full bg-[#0b1220] mt-10 overflow-hidden">
+      {/* Grid pattern */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.04]"
+        style={{
+          backgroundImage: `linear-gradient(rgba(99,102,241,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.8) 1px, transparent 1px)`,
+          backgroundSize: "44px 44px",
+        }}
+      />
+      <div className="relative max-w-7xl mx-auto px-4 py-14">
+        <div className="text-center mb-10">
+          <h2 className="text-[32px] font-bold text-white tracking-tight">Học</h2>
+          <p className="text-[14px] text-gray-400 mt-2">
+            Tìm hiểu những khái niệm kỹ thuật cốt lõi của Web3 & Blockchain
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {featured.map((post) => (
+            <LearnCard key={post.id} post={post} />
+          ))}
+        </div>
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/learn"
+            className="inline-flex items-center gap-2 px-7 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-blue-500/50 rounded-full text-sm font-semibold text-white transition-all"
+          >
+            Tất cả bài học <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function LoadingSkeleton() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
@@ -327,26 +405,30 @@ export default function Home() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
-      {catParam && (
-        <div className="mb-6 pb-4 border-b border-gray-200">
-          <h1 className="font-heading font-bold text-3xl text-[#222]">{catParam}</h1>
-          <p className="text-gray-400 text-xs mt-1">{posts.length} bài viết</p>
+    <>
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        {catParam && (
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h1 className="font-heading font-bold text-3xl text-[#222]">{catParam}</h1>
+            <p className="text-gray-400 text-xs mt-1">{posts.length} bài viết</p>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_270px]">
+          <SidebarLeft posts={allPosts ?? []} />
+          <MainContent posts={posts ?? []} />
+          <SidebarRight posts={allPosts ?? []} />
         </div>
-      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_270px]">
-        <SidebarLeft posts={allPosts ?? []} />
-        <MainContent posts={posts ?? []} />
-        <SidebarRight posts={allPosts ?? []} />
+        {/* Mobile fallback */}
+        <div className="lg:hidden mt-8 pt-6 border-t border-gray-100 space-y-0">
+          {posts.map((post) => (
+            <ArticleListRow key={post.id} post={post} />
+          ))}
+        </div>
       </div>
 
-      {/* Mobile fallback */}
-      <div className="lg:hidden mt-8 pt-6 border-t border-gray-100 space-y-0">
-        {posts.map((post) => (
-          <ArticleListRow key={post.id} post={post} />
-        ))}
-      </div>
-    </div>
+      <LearnSection posts={allPosts ?? []} />
+    </>
   );
 }

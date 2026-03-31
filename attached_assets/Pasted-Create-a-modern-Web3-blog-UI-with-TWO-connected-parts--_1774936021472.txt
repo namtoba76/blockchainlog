@@ -1,0 +1,140 @@
+Create a modern Web3 blog UI with TWO connected parts:
+
+==================================================
+PART 1: HOMEPAGE "LEARN SECTION"
+==================================================
+
+Design a homepage section called "Learn".
+
+=== STYLE ===
+- Dark theme (#0b1220 or gradient navy)
+- Clean Web3 aesthetic (blue, purple, neon green accents)
+- Spacious layout, modern typography (Inter / Sora / Space Grotesk)
+
+=== HEADER ===
+- Centered title: "Learn"
+- Subtitle: "Get schooled on the technical ideas behind Web3"
+
+=== CONTENT ===
+- 3-column responsive grid of cards
+
+Each card:
+1. Rounded image (border-radius 20px)
+2. Title (bold, white)
+3. Short description (gray text)
+4. Hover effects:
+   - Scale up (1.03–1.05)
+   - Glow shadow
+   - Smooth transition
+
+=== CARD DATA ===
+Card 1:
+Title: "What’s on the Ethereum Roadmap: Glamsterdam, Hegota and Beyond"
+Description: "Ethereum has rolled out a steady stream of upgrades since 2022..."
+
+Card 2:
+Title: "What Is Bluesky? The Decentralized Social Media Rival to Elon Musk's X"
+Description: "While Bluesky seems familiar on the surface..."
+
+Card 3:
+Title: "What Are Coin Mixers and How Do They Work?"
+Description: "Coin mixers obfuscate crypto transactions..."
+
+=== CTA ===
+- Centered link/button: "All Learn →"
+
+=== INTERACTION ===
+- When user clicks:
+   - "Learn" title OR
+   - "All Learn" button OR
+   - Any card
+
+→ Navigate to "/learn" page (Explainers page below)
+
+==================================================
+PART 2: LEARN PAGE (EXPLAINERS PAGE)
+==================================================
+
+=== LAYOUT ===
+- Full page dark theme (#0b0f19)
+- Centered container (max-width 1200px)
+
+=== HEADER ===
+- Left aligned:
+   Icon (document style)
+   Title: "Explainers"
+   Subtitle: "All Learn: The World of Blockchain & Cryptocurrencies made simple"
+
+=== SEARCH BAR ===
+- Full width rounded input
+- Placeholder: "I'd like to learn about"
+- Right side search icon
+- Focus: glowing border
+
+=== CATEGORY TABS ===
+Horizontal menu:
+- Learn (active)
+- Editors' Picks
+- The Coins
+- Technology Guides
+- The Projects
+- The Future
+- Gaming
+
+Style:
+- Active: white + underline/glow
+- Inactive: gray
+- Smooth hover
+
+=== ARTICLE GRID ===
+- 3 columns desktop
+- 2 tablet
+- 1 mobile
+
+=== ARTICLE CARD ===
+Each card contains:
+
+1. Image (rounded, hover zoom)
+2. Title (bold, white)
+3. Description (2 lines, gray)
+4. Meta:
+   - Category:
+     "University > Explainers > Technology Guides"
+   - Reading time (icon + "5 min read")
+   - Author name
+
+5. Bottom icons:
+   - Bookmark icon
+   - Optional share icon
+
+=== HOVER EFFECT ===
+- Lift up (translateY -5px)
+- Border glow (blue/purple)
+- Smooth transition
+
+=== EXTRA ===
+- Infinite scroll OR "Load more" button
+- Optional subtle animated background (grid pattern)
+
+==================================================
+TECH REQUIREMENTS
+==================================================
+
+- Use React + Tailwind CSS
+- Use responsive design
+- Use reusable components:
+   - Card component
+   - Tabs component
+   - Search component
+
+- Add smooth animations (transition, hover)
+- Clean spacing and consistent padding
+- Optional: use Framer Motion for animations
+
+==================================================
+GOAL
+==================================================
+
+- Feels like a professional crypto/media site (similar to Decrypt or CoinDesk)
+- Minimal, modern, smooth UX
+- Fully responsive
