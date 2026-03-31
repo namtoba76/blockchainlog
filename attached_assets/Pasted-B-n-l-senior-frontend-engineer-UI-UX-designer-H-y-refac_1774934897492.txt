@@ -1,0 +1,98 @@
+Bạn là senior frontend engineer + UI/UX designer.
+
+Hãy refactor toàn bộ website blog hiện tại của tôi thành một news portal chuyên nghiệp giống layout của Decrypt/Medium với các yêu cầu sau:
+
+=====================
+🎯 LAYOUT (QUAN TRỌNG)
+=====================
+Thiết kế 3 cột:
+
+1. LEFT SIDEBAR (News Explorer)
+- Danh sách tin nhanh dạng vertical
+- Mỗi item gồm:
+  + thời gian (ví dụ: Mar 31, 2:52 am)
+  + title
+- Có scroll riêng
+- Có hover highlight
+- Có nút "News Explorer →" ở cuối
+
+2. CENTER (MAIN CONTENT)
+- 1 bài featured lớn:
+  + ảnh lớn (hero image)
+  + category tag (AI, Crypto…)
+  + title lớn (bold)
+  + metadata (date + read time)
+
+- Danh sách bài viết bên dưới:
+  + title
+  + category nhỏ phía trên (Law and Order…)
+  + read time
+  + có divider giữa các bài
+
+- Có nút "All News →"
+
+3. RIGHT SIDEBAR
+A. Discover card:
+- Card có ảnh
+- Title: "Exploring Ahead of the Cutting Edge"
+- Button: "Discover Now →"
+
+B. Industry Announcements:
+- List bài nhỏ:
+  + thumbnail
+  + title
+  + read time
+- Nút: "All Press Releases →"
+
+=====================
+🎨 UI / DESIGN
+=====================
+- Style hiện đại, giống news website chuyên nghiệp
+- Font:
+  + Body: Inter
+  + Heading: Playfair Display
+- Màu:
+  + nền trắng
+  + text #222
+  + accent màu đỏ/hồng nhẹ
+- Card bo góc + shadow nhẹ
+- Hover:
+  + đổi màu title
+  + card nổi lên nhẹ
+
+=====================
+⚙️ CHỨC NĂNG
+=====================
+- Tất cả các item clickable
+- Hover effect cho:
+  + bài viết
+  + button
+- Scroll riêng cho sidebar trái
+- Responsive:
+  + mobile chuyển thành 1 cột
+  + tablet 2 cột
+
+=====================
+💻 CODE YÊU CẦU
+=====================
+- Dùng React + Tailwind (nếu có thể)
+- Component hóa:
+  + SidebarLeft
+  + MainContent
+  + SidebarRight
+  + ArticleCard
+- Clean code
+- Có dữ liệu mock JSON
+
+=====================
+🔥 BONUS (NẾU CÓ)
+=====================
+- Thêm dark mode toggle
+- Thêm animation nhẹ (hover, fade-in)
+
+=====================
+❗ QUAN TRỌNG
+=====================
+- Không phá logic cũ
+- Chỉ nâng cấp UI + layout
+- Giữ dữ liệu hiện tại

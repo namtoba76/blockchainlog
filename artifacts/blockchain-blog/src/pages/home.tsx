@@ -1,107 +1,124 @@
 import { Link, useSearch } from "wouter";
 import { useListPosts, type Post } from "@workspace/api-client-react";
-import { format, formatDistanceToNow } from "date-fns";
+import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Clock } from "lucide-react";
+import { Clock, ArrowRight, Newspaper } from "lucide-react";
 
-const CATEGORY_COLORS: Record<string, string> = {
-  "Bitcoin": "text-orange-600",
-  "Ethereum": "text-indigo-600",
-  "DeFi": "text-emerald-600",
-  "NFT": "text-pink-600",
-  "Altcoin": "text-violet-600",
-  "Phân tích": "text-sky-600",
-  "Tin tức": "text-rose-600",
+const CATEGORY_BG: Record<string, string> = {
+  Bitcoin: "bg-orange-50 text-orange-600 border-orange-100",
+  Ethereum: "bg-indigo-50 text-indigo-600 border-indigo-100",
+  DeFi: "bg-emerald-50 text-emerald-600 border-emerald-100",
+  NFT: "bg-pink-50 text-pink-600 border-pink-100",
+  Altcoin: "bg-violet-50 text-violet-600 border-violet-100",
+  "Phân tích": "bg-sky-50 text-sky-600 border-sky-100",
+  "Tin tức": "bg-rose-50 text-rose-600 border-rose-100",
 };
 
-function CategoryLabel({ category }: { category?: string | null }) {
-  const color = CATEGORY_COLORS[category ?? ""] ?? "text-rose-600";
+function CategoryTag({ category, small }: { category?: string | null; small?: boolean }) {
+  const cls = CATEGORY_BG[category ?? ""] ?? "bg-rose-50 text-rose-600 border-rose-100";
   return (
-    <span className={`text-[11px] font-bold uppercase tracking-widest ${color}`}>
+    <span
+      className={`inline-block border rounded font-bold uppercase tracking-widest ${cls} ${
+        small ? "text-[9px] px-1.5 py-0.5" : "text-[10px] px-2 py-0.5"
+      }`}
+    >
       {category || "Tin tức"}
     </span>
   );
 }
 
-function TimeAgo({ date }: { date: string }) {
+function ReadTime({ minutes = 3 }: { minutes?: number }) {
   return (
-    <span className="text-[11px] text-gray-400">
-      {formatDistanceToNow(new Date(date), { addSuffix: true, locale: vi })}
+    <span className="flex items-center gap-1 text-[11px] text-gray-400">
+      <Clock className="w-3 h-3" />
+      {minutes} phút đọc
     </span>
+  );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 mb-4">
+      <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-gray-400">{children}</span>
+      <div className="flex-1 h-px bg-gray-100" />
+    </div>
+  );
+}
+
+function SidebarLeft({ posts }: { posts: Post[] }) {
+  return (
+    <aside className="hidden lg:flex flex-col">
+      <SectionTitle>News Explorer</SectionTitle>
+      <div className="flex-1 overflow-y-auto max-h-[580px] pr-1 space-y-0">
+        {posts.map((post) => (
+          <Link
+            key={post.id}
+            href={`/posts/${post.id}`}
+            className="group flex flex-col gap-0.5 py-3 px-2 -mx-2 border-b border-gray-100 last:border-b-0 hover:bg-rose-50/50 rounded transition-colors cursor-pointer"
+          >
+            <span className="text-[10px] font-mono text-gray-400 tracking-wide">
+              {format(new Date(post.publishedAt), "MMM d, yyyy")}
+            </span>
+            <span className="text-[13px] font-medium text-gray-800 leading-snug group-hover:text-rose-600 transition-colors line-clamp-2">
+              {post.title}
+            </span>
+          </Link>
+        ))}
+      </div>
+      <div className="pt-4 mt-2 border-t border-gray-100">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-rose-500 hover:text-rose-700 transition-colors"
+        >
+          News Explorer <ArrowRight className="w-3 h-3" />
+        </Link>
+      </div>
+    </aside>
   );
 }
 
 function HeroArticle({ post }: { post: Post }) {
   return (
-    <Link href={`/posts/${post.id}`} data-testid={`link-post-${post.id}`} className="group block">
-      <div className="relative overflow-hidden bg-gray-100">
-        {post.coverImageUrl ? (
+    <Link href={`/posts/${post.id}`} data-testid={`link-post-${post.id}`} className="group block mb-8">
+      {post.coverImageUrl ? (
+        <div className="overflow-hidden rounded-xl mb-5 shadow-sm">
           <img
             src={post.coverImageUrl}
             alt={post.title}
-            className="w-full h-72 md:h-96 object-cover group-hover:scale-[1.02] transition-transform duration-500"
+            className="w-full h-64 md:h-80 object-cover group-hover:scale-[1.02] transition-transform duration-700"
           />
-        ) : (
-          <div className="w-full h-72 md:h-96 bg-gray-200 flex items-center justify-center">
-            <span className="font-heading text-6xl font-bold text-gray-300">{post.category?.substring(0,3) || "BLC"}</span>
-          </div>
-        )}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
-          <CategoryLabel category={post.category} />
-          <h2 className="text-white font-heading font-bold text-2xl md:text-3xl leading-tight mt-1 group-hover:text-white/90 transition-colors">
-            {post.title}
-          </h2>
-          {post.excerpt && (
-            <p className="text-white/70 text-sm mt-2 line-clamp-2 hidden md:block">{post.excerpt}</p>
-          )}
-          <div className="mt-3 flex items-center gap-1.5">
-            <Clock className="w-3 h-3 text-white/50" />
-            <span className="text-white/50 text-xs">{format(new Date(post.publishedAt), "dd 'tháng' MM yyyy", { locale: vi })}</span>
-            <span className="text-white/30 text-xs ml-2">· 3 phút đọc</span>
-          </div>
         </div>
+      ) : (
+        <div className="w-full h-64 md:h-80 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center mb-5">
+          <Newspaper className="w-16 h-16 text-gray-300" />
+        </div>
+      )}
+      <CategoryTag category={post.category} />
+      <h1 className="font-heading font-bold text-[26px] md:text-[32px] text-[#222] leading-tight mt-2 mb-3 group-hover:text-rose-600 transition-colors">
+        {post.title}
+      </h1>
+      {post.excerpt && (
+        <p className="text-gray-500 text-sm leading-relaxed mb-3 line-clamp-2">{post.excerpt}</p>
+      )}
+      <div className="flex items-center gap-2 text-[11px] text-gray-400">
+        <span>{format(new Date(post.publishedAt), "d 'tháng' M, yyyy", { locale: vi })}</span>
+        <span className="text-gray-200">·</span>
+        <ReadTime />
       </div>
     </Link>
   );
 }
 
-function MediumCard({ post }: { post: Post }) {
+function ArticleListItem({ post }: { post: Post }) {
   return (
-    <Link href={`/posts/${post.id}`} data-testid={`link-post-${post.id}`} className="group flex flex-col">
-      <div className="overflow-hidden bg-gray-100">
-        {post.coverImageUrl ? (
-          <img
-            src={post.coverImageUrl}
-            alt={post.title}
-            className="w-full h-44 object-cover group-hover:scale-[1.03] transition-transform duration-500"
-          />
-        ) : (
-          <div className="w-full h-44 bg-gray-200 flex items-center justify-center">
-            <span className="font-heading text-4xl font-bold text-gray-300">{post.category?.substring(0,3) || "BLC"}</span>
-          </div>
-        )}
-      </div>
-      <div className="pt-3 flex-1 flex flex-col">
-        <CategoryLabel category={post.category} />
-        <h3 className="font-heading font-bold text-[17px] leading-snug mt-1 group-hover:text-gray-600 transition-colors line-clamp-3">
-          {post.title}
-        </h3>
-        <div className="mt-auto pt-3 flex items-center gap-1.5">
-          <Clock className="w-3 h-3 text-gray-400" />
-          <TimeAgo date={post.publishedAt} />
-          <span className="text-gray-300 text-xs ml-1">· 3 phút đọc</span>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-function ListItem({ post }: { post: Post }) {
-  return (
-    <Link href={`/posts/${post.id}`} data-testid={`link-post-${post.id}`} className="group flex gap-4 py-4 border-b border-gray-100 last:border-b-0">
+    <Link
+      href={`/posts/${post.id}`}
+      data-testid={`link-post-${post.id}`}
+      className="group flex gap-4 py-4 border-b border-gray-100 last:border-b-0 hover:bg-gray-50/80 -mx-3 px-3 rounded-lg transition-colors"
+    >
       {post.coverImageUrl && (
-        <div className="shrink-0 overflow-hidden w-20 h-16 bg-gray-100 rounded">
+        <div className="shrink-0 overflow-hidden rounded-lg w-[88px] h-[66px] bg-gray-100 shadow-sm">
           <img
             src={post.coverImageUrl}
             alt={post.title}
@@ -110,49 +127,130 @@ function ListItem({ post }: { post: Post }) {
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <CategoryLabel category={post.category} />
-        <h4 className="font-heading font-bold text-sm leading-snug mt-0.5 group-hover:text-gray-600 transition-colors line-clamp-2">
+        <CategoryTag category={post.category} small />
+        <h3 className="font-heading font-semibold text-[15px] text-[#222] leading-snug mt-1 group-hover:text-rose-600 transition-colors line-clamp-2">
           {post.title}
-        </h4>
-        <div className="mt-1.5 flex items-center gap-1">
-          <Clock className="w-2.5 h-2.5 text-gray-400" />
-          <TimeAgo date={post.publishedAt} />
+        </h3>
+        <div className="flex items-center gap-2 mt-1.5">
+          <ReadTime />
         </div>
       </div>
     </Link>
   );
 }
 
-function SidebarListItem({ post }: { post: Post }) {
+function MainContent({ hero, articles }: { hero?: Post; articles: Post[] }) {
   return (
-    <Link href={`/posts/${post.id}`} className="group flex gap-3 py-3 border-b border-gray-100 last:border-b-0">
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 mb-0.5">
-          <span className="text-[10px] text-rose-600 font-bold uppercase tracking-widest">{post.category}</span>
-        </div>
-        <h4 className="font-heading font-bold text-[13px] leading-snug group-hover:text-gray-600 transition-colors line-clamp-2">
-          {post.title}
-        </h4>
-        <TimeAgo date={post.publishedAt} />
-      </div>
-    </Link>
-  );
-}
+    <div className="min-w-0">
+      {hero && <HeroArticle post={hero} />}
 
-function SectionHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-3 mb-4">
-      <h2 className="text-sm font-bold uppercase tracking-widest text-black">{children}</h2>
-      <div className="flex-1 h-px bg-gray-200" />
+      {articles.length > 0 && (
+        <div className="border-t border-gray-100 pt-2">
+          <SectionTitle>Bài viết mới</SectionTitle>
+          <div className="space-y-0">
+            {articles.map((post) => (
+              <ArticleListItem key={post.id} post={post} />
+            ))}
+          </div>
+          <div className="mt-6 pt-4 border-t border-gray-100">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-rose-500 hover:text-rose-700 transition-colors"
+            >
+              Tất cả bài viết <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-const DISCOVER_ITEMS = [
-  { title: "Khóa học DeFi cơ bản cho người mới bắt đầu", tag: "HỌC TẬP" },
-  { title: "Hướng dẫn lưu trữ Bitcoin an toàn với ví lạnh", tag: "HƯỚNG DẪN" },
-  { title: "Podcast: Tương lai của Web3 tại Đông Nam Á", tag: "PODCAST" },
-];
+function AnnouncementItem({ post }: { post: Post }) {
+  return (
+    <Link
+      href={`/posts/${post.id}`}
+      className="group flex gap-3 py-3 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 -mx-2 px-2 rounded transition-colors"
+    >
+      {post.coverImageUrl && (
+        <div className="shrink-0 overflow-hidden rounded w-14 h-11 bg-gray-100">
+          <img
+            src={post.coverImageUrl}
+            alt={post.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+      )}
+      <div className="flex-1 min-w-0">
+        <p className="text-[12px] font-semibold text-[#222] leading-snug group-hover:text-rose-600 transition-colors line-clamp-2">
+          {post.title}
+        </p>
+        <ReadTime minutes={3} />
+      </div>
+    </Link>
+  );
+}
+
+function SidebarRight({ posts }: { posts: Post[] }) {
+  const announcements = posts.slice(0, 5);
+  return (
+    <aside className="hidden lg:block space-y-8">
+      <div className="rounded-xl overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white p-6 shadow-md">
+        <p className="text-[10px] uppercase tracking-[0.2em] text-white/50 mb-2">Blockchain Insights</p>
+        <h3 className="font-heading font-bold text-[18px] leading-snug text-white mb-5">
+          Exploring Ahead of the Cutting Edge
+        </h3>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-400 hover:text-emerald-300 transition-colors"
+        >
+          Khám phá ngay <ArrowRight className="w-3 h-3" />
+        </Link>
+      </div>
+
+      <div>
+        <SectionTitle>Thông báo ngành</SectionTitle>
+        <div className="space-y-0">
+          {announcements.map((post) => (
+            <AnnouncementItem key={post.id} post={post} />
+          ))}
+        </div>
+        <div className="mt-4 pt-3 border-t border-gray-100">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-rose-500 hover:text-rose-700 transition-colors"
+          >
+            Tất cả bài viết <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function LoadingSkeleton() {
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr_260px] gap-8">
+        <div className="hidden lg:block space-y-4">
+          {[1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
+        </div>
+        <div className="space-y-6">
+          <Skeleton className="h-80 w-full rounded-xl" />
+          <Skeleton className="h-6 w-2/3" />
+          <Skeleton className="h-4 w-full" />
+          <div className="space-y-3 pt-4">
+            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
+          </div>
+        </div>
+        <div className="hidden lg:block space-y-4">
+          <Skeleton className="h-40 w-full rounded-xl" />
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const search = useSearch();
@@ -161,41 +259,17 @@ export default function Home() {
 
   const { data: allPosts, isLoading } = useListPosts();
 
-  const posts = catParam
-    ? allPosts?.filter(p => p.category === catParam)
-    : allPosts;
+  const posts = catParam ? allPosts?.filter((p) => p.category === catParam) : allPosts;
 
   const heroPost = posts?.[0];
-  const secondaryPosts = posts?.slice(1, 3) ?? [];
-  const listPosts = posts?.slice(3) ?? [];
-  const sidebarPosts = allPosts?.slice(0, 8) ?? [];
-  const leftPosts = allPosts?.slice(0, 10) ?? [];
+  const articleList = posts?.slice(1) ?? [];
 
-  if (isLoading) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_280px] gap-8">
-          <div className="space-y-4">
-            {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-14 w-full" />)}
-          </div>
-          <div className="space-y-6">
-            <Skeleton className="h-96 w-full" />
-            <div className="grid grid-cols-2 gap-4">
-              <Skeleton className="h-48 w-full" />
-              <Skeleton className="h-48 w-full" />
-            </div>
-          </div>
-          <div className="space-y-4">
-            {[1,2,3,4].map(i => <Skeleton key={i} className="h-16 w-full" />)}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return <LoadingSkeleton />;
 
   if (!posts?.length) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-24 text-center">
+        <Newspaper className="w-12 h-12 text-gray-200 mx-auto mb-4" />
         <p className="text-gray-400 text-sm uppercase tracking-widest" data-testid="text-empty-state">
           Chưa có bài viết nào trong danh mục này
         </p>
@@ -204,126 +278,30 @@ export default function Home() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
+    <div className="max-w-7xl mx-auto px-4 py-8">
       {catParam && (
-        <div className="mb-6 pb-4 border-b border-gray-200">
-          <h1 className="font-heading font-bold text-2xl uppercase tracking-widest text-black">{catParam}</h1>
+        <div className="mb-8 pb-4 border-b border-gray-200">
+          <CategoryTag category={catParam} />
+          <h1 className="font-heading font-bold text-3xl text-[#222] mt-2">{catParam}</h1>
           <p className="text-gray-400 text-xs mt-1">{posts.length} bài viết</p>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_280px] gap-8">
-        <aside className="hidden lg:block">
-          <SectionHeading>Tin mới nhất</SectionHeading>
-          <div>
-            {leftPosts.map(post => (
-              <SidebarListItem key={post.id} post={post} />
-            ))}
-          </div>
-        </aside>
-
-        <div className="min-w-0">
-          {heroPost && (
-            <div className="mb-6">
-              <HeroArticle post={heroPost} />
-            </div>
-          )}
-
-          {secondaryPosts.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 pb-8 border-b border-gray-200">
-              {secondaryPosts.map(post => (
-                <MediumCard key={post.id} post={post} />
-              ))}
-            </div>
-          )}
-
-          {listPosts.length > 0 && (
-            <div>
-              <SectionHeading>Xem thêm</SectionHeading>
-              <div className="space-y-0">
-                {listPosts.map(post => (
-                  <ListItem key={post.id} post={post} />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <aside className="hidden lg:block">
-          <SectionHeading>Khám phá</SectionHeading>
-          <div className="bg-gray-950 rounded p-4 mb-6">
-            <p className="text-white/60 text-[11px] uppercase tracking-widest mb-2">Kiến thức blockchain</p>
-            <p className="text-white font-heading font-bold text-base leading-snug">
-              Học cách đầu tư crypto an toàn và hiệu quả
-            </p>
-            <a href="#" className="mt-3 inline-flex items-center text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors uppercase tracking-widest">
-              Khám phá ngay →
-            </a>
-          </div>
-
-          <div className="space-y-3 mb-8">
-            {DISCOVER_ITEMS.map((item, i) => (
-              <div key={i} className="p-3 border border-gray-100 hover:border-gray-300 transition-colors rounded cursor-pointer">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-rose-600">{item.tag}</span>
-                <p className="text-sm font-heading font-bold leading-snug mt-1">{item.title}</p>
-              </div>
-            ))}
-          </div>
-
-          <SectionHeading>Thông báo ngành</SectionHeading>
-          <div>
-            {sidebarPosts.slice(0, 5).map(post => (
-              <SidebarListItem key={post.id} post={post} />
-            ))}
-          </div>
-        </aside>
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr_260px] gap-10">
+        <SidebarLeft posts={allPosts ?? []} />
+        <MainContent hero={heroPost} articles={articleList} />
+        <SidebarRight posts={allPosts ?? []} />
       </div>
 
-      <div className="lg:hidden mt-8">
-        <SectionHeading>Tin mới nhất</SectionHeading>
+      {/* Mobile: extra list below */}
+      <div className="lg:hidden mt-10 pt-6 border-t border-gray-100">
+        <SectionTitle>Tất cả bài viết</SectionTitle>
         <div className="space-y-0">
-          {leftPosts.slice(3).map(post => (
-            <ListItem key={post.id} post={post} />
+          {allPosts?.map((post) => (
+            <ArticleListItem key={post.id} post={post} />
           ))}
         </div>
       </div>
-
-      {allPosts && allPosts.length > 0 && (
-        <div className="mt-12 pt-8 border-t border-gray-200">
-          <SectionHeading>Tất cả bài viết</SectionHeading>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {allPosts.map(post => (
-              <Link
-                key={post.id}
-                href={`/posts/${post.id}`}
-                className="group flex gap-4 p-4 border border-gray-100 rounded hover:border-gray-300 hover:shadow-sm transition-all"
-              >
-                {post.coverImageUrl && (
-                  <div className="shrink-0 overflow-hidden w-24 h-20 rounded bg-gray-100">
-                    <img
-                      src={post.coverImageUrl}
-                      alt={post.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0 flex flex-col justify-between">
-                  <div>
-                    <CategoryLabel category={post.category} />
-                    <h4 className="font-bold text-sm leading-snug mt-0.5 group-hover:text-gray-600 transition-colors line-clamp-2">
-                      {post.title}
-                    </h4>
-                  </div>
-                  <div className="flex items-center gap-1 mt-1.5">
-                    <Clock className="w-2.5 h-2.5 text-gray-400" />
-                    <TimeAgo date={post.publishedAt} />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
